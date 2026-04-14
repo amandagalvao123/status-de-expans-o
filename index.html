@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ragga Foods — Painel de Inaugurações 2025</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0e;
+    --surface: #161618;
+    --surface2: #1e1e21;
+    --border: #2a2a2f;
+    --text: #f0ede8;
+    --muted: #6e6b66;
+    --accent-gold: #d4a94a;
+    --accent-gold-dim: rgba(212,169,74,0.12);
+    --sergius: #c87941;
+    --sergius-dim: rgba(200,121,65,0.12);
+    --biggs: #4a7fc1;
+    --biggs-dim: rgba(74,127,193,0.12);
+    --pepito: #6bab6b;
+    --pepito-dim: rgba(107,171,107,0.12);
+    --danger: #e05555;
+    --warn: #d4943a;
+    --ok: #5aaa7a;
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo-wrap { display: flex; flex-direction: column; }
+  .logo-main {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--accent-gold);
+    letter-spacing: 0.04em;
+  }
+  .logo-sub { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; }
+
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+  .chip {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border: 1px solid;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .chip-all { border-color: var(--accent-gold); color: var(--accent-gold); background: var(--accent-gold-dim); }
+  .chip-sergius { border-color: var(--sergius); color: var(--sergius); background: var(--sergius-dim); }
+  .chip-biggs { border-color: var(--biggs); color: var(--biggs); background: var(--biggs-dim); }
+  .chip-pepito { border-color: var(--pepito); color: var(--pepito); background: var(--pepito-dim); }
+  .chip.active, .chip:hover { opacity: 1; filter: brightness(1.15); }
+  .chip:not(.active) { opacity: 0.5; }
+
+  /* ── MAIN LAYOUT ── */
+  .main { padding: 28px 32px; max-width: 1400px; margin: 0 auto; }
+
+  /* ── COUNTDOWN CARDS ── */
+  .countdown-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .countdown-card {
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+  .countdown-card:hover { transform: translateY(-2px); }
+  .countdown-card.sergius { background: linear-gradient(135deg, var(--sergius-dim), var(--surface)); border-color: var(--sergius); }
+  .countdown-card.biggs   { background: linear-gradient(135deg, var(--biggs-dim),   var(--surface)); border-color: var(--biggs); }
+  .countdown-card.pepito  { background: linear-gradient(135deg, var(--pepito-dim),  var(--surface)); border-color: var(--pepito); }
+  .card-brand { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 4px; }
+  .card-brand.sergius { color: var(--sergius); }
+  .card-brand.biggs   { color: var(--biggs); }
+  .card-brand.pepito  { color: var(--pepito); }
+  .card-date { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--text); }
+  .card-countdown { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .card-days { font-size: 38px; font-weight: 700; position: absolute; right: 24px; top: 18px; opacity: 0.18; font-family: 'DM Serif Display', serif; }
+  .card-progress-wrap { margin-top: 14px; }
+  .card-progress-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .progress-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 2px; transition: width 0.6s ease; }
+  .fill-sergius { background: var(--sergius); }
+  .fill-biggs   { background: var(--biggs); }
+  .fill-pepito  { background: var(--pepito); }
+
+  /* ── AREA PANELS ── */
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--text);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title span { font-size: 11px; font-family: 'DM Sans', sans-serif; color: var(--muted); font-weight: 400; }
+
+  .areas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .area-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .area-header {
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .area-header:hover { background: var(--surface2); }
+  .area-title-row { display: flex; align-items: center; gap: 10px; }
+  .area-icon { font-size: 16px; }
+  .area-name { font-weight: 600; font-size: 13px; }
+  .area-badge { font-size: 10px; color: var(--muted); background: var(--surface2); padding: 2px 8px; border-radius: 10px; border: 1px solid var(--border); }
+  .area-chevron { color: var(--muted); font-size: 12px; transition: transform 0.2s; }
+  .area-panel.open .area-chevron { transform: rotate(180deg); }
+
+  .area-body { display: none; padding: 12px; }
+  .area-panel.open .area-body { display: block; }
+
+  /* ── TASK TABLE ── */
+  .task-table { width: 100%; border-collapse: collapse; }
+  .task-table th {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .task-row { border-bottom: 1px solid rgba(42,42,47,0.6); transition: background 0.15s; cursor: pointer; }
+  .task-row:last-child { border-bottom: none; }
+  .task-row:hover { background: var(--surface2); }
+  .task-row td { padding: 8px 8px; vertical-align: middle; }
+  .task-name { font-size: 12.5px; color: var(--text); }
+  .task-brand-dots { display: flex; gap: 4px; }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    border: 1.5px solid transparent;
+    opacity: 0.35;
+    transition: opacity 0.15s;
+  }
+  .dot.active { opacity: 1; }
+  .dot.sergius { background: var(--sergius); border-color: var(--sergius); }
+  .dot.biggs   { background: var(--biggs);   border-color: var(--biggs);   }
+  .dot.pepito  { background: var(--pepito);  border-color: var(--pepito);  }
+
+  .status-pill {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 10px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: filter 0.15s;
+  }
+  .status-pill:hover { filter: brightness(1.2); }
+  .s-pending  { background: rgba(110,107,102,0.2); color: var(--muted); border: 1px solid var(--border); }
+  .s-progress { background: rgba(212,148,58,0.15); color: var(--warn); border: 1px solid rgba(212,148,58,0.3); }
+  .s-done     { background: rgba(90,170,122,0.15); color: var(--ok);   border: 1px solid rgba(90,170,122,0.3); }
+  .s-blocked  { background: rgba(224,85,85,0.15);  color: var(--danger); border: 1px solid rgba(224,85,85,0.3); }
+
+  .resp-tag {
+    font-size: 10px;
+    color: var(--muted);
+    background: var(--surface2);
+    padding: 2px 7px;
+    border-radius: 6px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .resp-tag:hover { color: var(--text); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    width: 480px;
+    max-width: 95vw;
+    max-height: 85vh;
+    overflow-y: auto;
+    position: relative;
+  }
+  .modal-close {
+    position: absolute; top: 16px; right: 18px;
+    background: none; border: none; color: var(--muted);
+    font-size: 20px; cursor: pointer;
+  }
+  .modal-title { font-family: 'DM Serif Display', serif; font-size: 20px; margin-bottom: 4px; }
+  .modal-area { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 18px; }
+  .modal-row { display: flex; gap: 10px; margin-bottom: 12px; align-items: center; }
+  .modal-label { font-size: 11px; color: var(--muted); width: 90px; flex-shrink: 0; }
+  .modal-value { font-size: 13px; flex: 1; }
+  .status-select, .resp-input, .obs-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 7px 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+  }
+  .obs-input { height: 70px; resize: vertical; }
+  .modal-btn-row { display: flex; gap: 10px; margin-top: 18px; }
+  .btn-primary {
+    flex: 1;
+    background: var(--accent-gold);
+    color: #0d0d0e;
+    border: none;
+    border-radius: 8px;
+    padding: 10px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: filter 0.15s;
+  }
+  .btn-primary:hover { filter: brightness(1.1); }
+  .btn-cancel {
+    background: var(--surface2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  /* ── CRONOGRAMA ── */
+  .timeline-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 32px;
+    overflow-x: auto;
+  }
+  .timeline-grid {
+    display: grid;
+    min-width: 700px;
+  }
+  .tl-header-row {
+    display: grid;
+    grid-template-columns: 160px repeat(5, 1fr);
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .tl-week-label {
+    text-align: center;
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 4px;
+    background: var(--surface2);
+    border-radius: 4px;
+  }
+  .tl-row {
+    display: grid;
+    grid-template-columns: 160px repeat(5, 1fr);
+    gap: 4px;
+    margin-bottom: 4px;
+    align-items: center;
+  }
+  .tl-area-label {
+    font-size: 11px;
+    color: var(--text);
+    font-weight: 500;
+    padding: 6px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tl-cell {
+    height: 28px;
+    border-radius: 4px;
+    background: var(--surface2);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: outline 0.15s, transform 0.15s;
+  }
+  .tl-cell.clickable { cursor: pointer; }
+  .tl-cell.clickable:hover { outline: 1.5px solid var(--accent-gold); transform: scaleY(1.08); z-index: 2; }
+  .tl-cell.active-week { outline: 2px solid var(--accent-gold); background: var(--accent-gold-dim); }
+  .tl-block {
+    height: 22px;
+    border-radius: 4px;
+    font-size: 9px;
+    font-weight: 700;
+    color: #0d0d0e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 95%;
+    letter-spacing: 0.06em;
+    pointer-events: none;
+  }
+
+  /* ── WEEK DRAWER ── */
+  .week-drawer {
+    display: none;
+    background: var(--surface2);
+    border: 1px solid var(--accent-gold);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-top: 14px;
+    animation: slideDown 0.22s ease;
+  }
+  .week-drawer.open { display: block; }
+  @keyframes slideDown { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+  .drawer-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .drawer-title { font-family: 'DM Serif Display', serif; font-size: 17px; color: var(--accent-gold); }
+  .drawer-subtitle { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .drawer-close { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; }
+  .drawer-areas { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+  .drawer-area-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .drawer-area-title {
+    padding: 7px 12px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .drawer-task-list { padding: 4px 8px; }
+  .drawer-task-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 4px;
+    border-bottom: 1px solid rgba(42,42,47,0.5);
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background 0.12s;
+    gap: 6px;
+  }
+  .drawer-task-item:last-child { border-bottom: none; }
+  .drawer-task-item:hover { background: var(--surface2); }
+  .drawer-task-name { font-size: 11.5px; flex: 1; }
+  .drawer-task-meta { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
+  .d-brand-pill {
+    font-size: 8px; font-weight: 800; padding: 2px 5px; border-radius: 6px;
+    text-transform: uppercase; letter-spacing: 0.06em; color: #0d0d0e;
+  }
+
+  /* ── RESUMO GERAL ── */
+  .summary-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    text-align: center;
+  }
+  .summary-num { font-family: 'DM Serif Display', serif; font-size: 32px; color: var(--accent-gold); }
+  .summary-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center;
+    padding: 24px;
+    color: var(--muted);
+    font-size: 11px;
+    border-top: 1px solid var(--border);
+    margin-top: 16px;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .header { padding: 14px 16px; flex-wrap: wrap; gap: 12px; }
+    .main { padding: 16px; }
+    .countdown-row { grid-template-columns: 1fr; }
+    .summary-bar { grid-template-columns: repeat(2, 1fr); }
+    .areas-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo-wrap">
+    <div class="logo-main">Ragga Foods</div>
+    <div class="logo-sub">Painel de Inaugurações · 2026</div>
+  </div>
+  <div class="header-actions">
+    <div class="chip chip-all active" onclick="filterBrand('all',this)">Todas</div>
+    <div class="chip chip-biggs" onclick="filterBrand('biggs',this)">Bigg's 13</div>
+    <div class="chip chip-sergius" onclick="filterBrand('sergius',this)">Sergius</div>
+    <div class="chip chip-pepito" onclick="filterBrand('pepito',this)">Pepito</div>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- COUNTDOWN -->
+  <div class="countdown-row">
+    <div class="countdown-card biggs">
+      <div class="card-brand biggs">Bigg's 13</div>
+      <div class="card-date">29 de Abril</div>
+      <div class="card-countdown" id="cd-biggs">calculando...</div>
+      <div class="card-days" id="cd-biggs-big">–</div>
+      <div class="card-progress-wrap">
+        <div class="card-progress-label"><span>Progresso geral</span><span id="pct-biggs">0%</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-biggs" id="bar-biggs" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="countdown-card sergius">
+      <div class="card-brand sergius">Sergius Pizzaria</div>
+      <div class="card-date">07 de Maio</div>
+      <div class="card-countdown" id="cd-sergius">calculando...</div>
+      <div class="card-days" id="cd-sergius-big">–</div>
+      <div class="card-progress-wrap">
+        <div class="card-progress-label"><span>Progresso geral</span><span id="pct-sergius">0%</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-sergius" id="bar-sergius" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="countdown-card pepito">
+      <div class="card-brand pepito">Pepito</div>
+      <div class="card-date">14 de Maio</div>
+      <div class="card-countdown" id="cd-pepito">calculando...</div>
+      <div class="card-days" id="cd-pepito-big">–</div>
+      <div class="card-progress-wrap">
+        <div class="card-progress-label"><span>Progresso geral</span><span id="pct-pepito">0%</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-pepito" id="bar-pepito" style="width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUMMARY BAR -->
+  <div class="summary-bar">
+    <div class="summary-card"><div class="summary-num" id="sum-total">–</div><div class="summary-lbl">Tarefas Total</div></div>
+    <div class="summary-card"><div class="summary-num" id="sum-done" style="color:var(--ok)">–</div><div class="summary-lbl">Concluídas</div></div>
+    <div class="summary-card"><div class="summary-num" id="sum-prog" style="color:var(--warn)">–</div><div class="summary-lbl">Em Andamento</div></div>
+    <div class="summary-card"><div class="summary-num" id="sum-blocked" style="color:var(--danger)">–</div><div class="summary-lbl">Bloqueadas</div></div>
+  </div>
+
+  <!-- CRONOGRAMA -->
+  <div class="section-title">📅 Cronograma por Semana <span>Abr–Mai 2026 · clique em um bloco para ver as tarefas da semana</span></div>
+  <div class="timeline-wrap">
+    <div class="timeline-grid" id="timeline-grid"></div>
+    <div class="week-drawer" id="week-drawer">
+      <div class="drawer-header">
+        <div class="drawer-title" id="drawer-title">Semana</div>
+        <button class="drawer-close" onclick="closeDrawer()">✕</button>
+      </div>
+      <div class="drawer-grid" id="drawer-grid"></div>
+    </div>
+  </div>
+
+  <!-- AREAS -->
+  <div class="section-title">📋 Demandas por Área <span>clique em qualquer tarefa para editar status</span></div>
+  <div class="areas-grid" id="areas-container"></div>
+
+</div>
+
+<div class="footer">Ragga Gestão de Restaurantes · Planejamento de Inaugurações 2026 · Amanda — Gestora de Projetos</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title" id="modal-task-name"></div>
+    <div class="modal-area" id="modal-task-area"></div>
+    <div class="modal-row">
+      <span class="modal-label">Status</span>
+      <select class="status-select" id="modal-status">
+        <option value="pending">⬜ Pendente</option>
+        <option value="progress">🔄 Em andamento</option>
+        <option value="done">✅ Concluída</option>
+        <option value="blocked">🚫 Bloqueada</option>
+      </select>
+    </div>
+    <div class="modal-row">
+      <span class="modal-label">Responsável</span>
+      <input type="text" class="resp-input" id="modal-resp" placeholder="Nome do responsável">
+    </div>
+    <div class="modal-row">
+      <span class="modal-label">Prazo</span>
+      <input type="date" class="resp-input" id="modal-date">
+    </div>
+    <div class="modal-row" style="align-items:flex-start">
+      <span class="modal-label" style="padding-top:6px">Observações</span>
+      <textarea class="obs-input" id="modal-obs" placeholder="Notas, bloqueios, links..."></textarea>
+    </div>
+    <div class="modal-btn-row">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" onclick="saveTask()">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────
+const BRANDS = ['biggs','sergius','pepito'];
+const INAUG_DATES = {
+  biggs:   new Date('2026-04-29'),
+  sergius: new Date('2026-05-07'),
+  pepito:  new Date('2026-05-14'),
+};
+
+const AREAS = [
+  {
+    id: 'dados', icon: '📄', name: 'Dados da Loja',
+    tasks: [
+      {id:'d1', name:'Data de inauguração'},
+      {id:'d2', name:'CNPJ'},
+      {id:'d3', name:'Razão Social / Sócio'},
+      {id:'d4', name:'Endereço'},
+      {id:'d5', name:'Telefone / WhatsApp'},
+      {id:'d6', name:'Horário de Funcionamento'},
+      {id:'d7', name:'Cadastro Plataformas (iFood)'},
+      {id:'d8', name:'Quantidade de lugares'},
+    ]
+  },
+  {
+    id: 'financeiro', icon: '💰', name: 'Financeiro',
+    tasks: [
+      {id:'f1', name:'Capex — levantamento'},
+      {id:'f2', name:'Projeção de Faturamento'},
+      {id:'f3', name:'Abertura de Contas'},
+      {id:'f4', name:'Solicitação de Máquinas (qtd)'},
+      {id:'f5', name:'Habilitação de Voucher'},
+      {id:'f6', name:'DRE Perfeita (efetuar)'},
+      {id:'f7', name:'Ticket Médio — definição'},
+    ]
+  },
+  {
+    id: 'infra', icon: '🏗️', name: 'Infraestrutura',
+    tasks: [
+      {id:'i1', name:'Projeto Arquitetônico'},
+      {id:'i2', name:'Orçamentos — Mobília'},
+      {id:'i3', name:'Orçamentos — Equipamentos'},
+      {id:'i4', name:'Orçamentos — Obra'},
+    ]
+  },
+  {
+    id: 'mkt', icon: '📣', name: 'Marketing & Vendas',
+    tasks: [
+      {id:'m1', name:'Layout Visual'},
+      {id:'m2', name:'Embalagens de Viagem'},
+      {id:'m3', name:'Embalagens / Mesa Posta Salão'},
+      {id:'m4', name:'Redes Sociais — criação'},
+      {id:'m5', name:'Definir Público-Alvo'},
+      {id:'m6', name:'Criação Cardápio Digital'},
+      {id:'m7', name:'Abertura iFood'},
+      {id:'m8', name:'Panfletos / Cardápio de Viagem'},
+      {id:'m9', name:'Ação com Influencer'},
+      {id:'m10',name:'Fotos (produtos / ambiente)'},
+      {id:'m11',name:'Cardápios Digitais / iFood'},
+      {id:'m12',name:'Definição de Cardápio (produtos)'},
+      {id:'m13',name:'Ajuste Fino — Totem'},
+      {id:'m14',name:'Calendário de Posts'},
+      {id:'m15',name:'Cadastro Google Meu Negócio'},
+      {id:'m16',name:'Uniforme'},
+    ]
+  },
+  {
+    id: 'rh', icon: '👥', name: 'Recrutamento & Seleção',
+    tasks: [
+      {id:'r1', name:'Fechamento de Organograma'},
+      {id:'r2', name:'Ajuste de CMO'},
+      {id:'r3', name:'Fechamento de Time'},
+      {id:'r4', name:'Integração (entrega de uniforme)'},
+      {id:'r5', name:'Treinamento'},
+      {id:'r6', name:'Inauguração — cerimônia interna'},
+    ]
+  },
+  {
+    id: 'sistema', icon: '💻', name: 'Sistemas',
+    tasks: [
+      {id:'s1', name:'Contratar Cloud.fy'},
+      {id:'s2', name:'Abertura de Sistema (cadastro)'},
+      {id:'s3', name:'Cadastro de Produtos'},
+      {id:'s4', name:'Implementação de Palm'},
+      {id:'s5', name:'Cadastro de Impressoras'},
+      {id:'s6', name:'Qtd Computadores / Celulares'},
+      {id:'s7', name:'Integração Taon'},
+      {id:'s8', name:'Integração Cardápio Digital'},
+    ]
+  }
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────
+let taskState = {};   // taskState[brand][taskId] = { status, resp, date, obs }
+let currentFilter = 'all';
+let editingCtx = null; // { brand, taskId }
+
+function initState() {
+  const saved = localStorage.getItem('ragga_inau_v3');
+  if (saved) { taskState = JSON.parse(saved); return; }
+  BRANDS.forEach(b => {
+    taskState[b] = {};
+    AREAS.forEach(a => a.tasks.forEach(t => {
+      taskState[b][t.id] = { status:'pending', resp:'', date:'', obs:'' };
+    }));
+  });
+}
+
+function saveState() {
+  localStorage.setItem('ragga_inau_v3', JSON.stringify(taskState));
+  updateSummary();
+  updateCountdownProgress();
+}
+
+// ── COUNTDOWN ─────────────────────────────────────────────────────────────
+function updateCountdowns() {
+  const now = new Date();
+  BRANDS.forEach(b => {
+    const diff = Math.ceil((INAUG_DATES[b] - now) / 86400000);
+    const el = document.getElementById('cd-'+b);
+    const big = document.getElementById('cd-'+b+'-big');
+    if (diff > 0) {
+      el.textContent = `${diff} dias para a inauguração`;
+      big.textContent = diff;
+    } else if (diff === 0) {
+      el.textContent = '🎉 Hoje é o grande dia!';
+      big.textContent = '0';
+    } else {
+      el.textContent = `Inaugurada há ${Math.abs(diff)} dias`;
+      big.textContent = '✓';
+    }
+  });
+}
+
+function updateCountdownProgress() {
+  BRANDS.forEach(b => {
+    const all = AREAS.flatMap(a => a.tasks);
+    const done = all.filter(t => taskState[b][t.id]?.status === 'done').length;
+    const pct = Math.round((done / all.length) * 100);
+    document.getElementById('pct-'+b).textContent = pct+'%';
+    document.getElementById('bar-'+b).style.width = pct+'%';
+  });
+}
+
+// ── SUMMARY ───────────────────────────────────────────────────────────────
+function updateSummary() {
+  const activeBrands = currentFilter === 'all' ? BRANDS : [currentFilter];
+  let total=0, done=0, prog=0, blocked=0;
+  activeBrands.forEach(b => {
+    AREAS.forEach(a => a.tasks.forEach(t => {
+      total++;
+      const s = taskState[b][t.id]?.status || 'pending';
+      if (s==='done') done++;
+      else if (s==='progress') prog++;
+      else if (s==='blocked') blocked++;
+    }));
+  });
+  document.getElementById('sum-total').textContent = total;
+  document.getElementById('sum-done').textContent = done;
+  document.getElementById('sum-prog').textContent = prog;
+  document.getElementById('sum-blocked').textContent = blocked;
+}
+
+// ── TIMELINE ──────────────────────────────────────────────────────────────
+const WEEKS = [
+  { label: '14–18 Abr', start: new Date('2026-04-14'), end: new Date('2026-04-18') },
+  { label: '21–25 Abr', start: new Date('2026-04-21'), end: new Date('2026-04-25') },
+  { label: '28 Abr–02 Mai', start: new Date('2026-04-28'), end: new Date('2026-05-02') },
+  { label: '05–09 Mai', start: new Date('2026-05-05'), end: new Date('2026-05-09') },
+  { label: '12–16 Mai', start: new Date('2026-05-12'), end: new Date('2026-05-16') },
+];
+
+// Semanas prioritárias por área
+const AREA_TIMELINE = {
+  dados:      [1,1,1,0,0],
+  financeiro: [1,1,1,0,0],
+  infra:      [1,1,1,1,0],
+  mkt:        [0,1,1,1,1],
+  rh:         [0,1,1,1,0],
+  sistema:    [0,1,1,1,1],
+};
+
+let activeDrawerWeek = null;
+
+function buildTimeline() {
+  const grid = document.getElementById('timeline-grid');
+  const colors = { biggs: '#4a7fc1', sergius: '#c87941', pepito: '#6bab6b' };
+  const show = currentFilter === 'all' ? BRANDS : [currentFilter];
+
+  // header row
+  let html = `<div class="tl-header-row"><div class="tl-week-label" style="background:transparent;cursor:default"></div>`;
+  WEEKS.forEach((w, wi) => {
+    // Is any area active this week?
+    const hasContent = AREAS.some(a => AREA_TIMELINE[a.id][wi]);
+    html += `<div class="tl-week-label" style="cursor:${hasContent?'pointer':'default'};${hasContent?'color:var(--text)':''}" onclick="${hasContent?`openDrawer(${wi})`:''}">
+      ${w.label}${hasContent?' <span style="color:var(--accent-gold)">▾</span>':''}
+    </div>`;
+  });
+  html += '</div>';
+  grid.innerHTML = html;
+
+  AREAS.forEach(a => {
+    let row = `<div class="tl-row"><div class="tl-area-label">${a.icon} ${a.name}</div>`;
+    WEEKS.forEach((w, wi) => {
+      const active = AREA_TIMELINE[a.id][wi];
+      const activeBrands = show.filter(b => INAUG_DATES[b] >= w.start || w.start <= INAUG_DATES[b]);
+      const isActive = active && activeBrands.length > 0;
+      const isHighlighted = activeDrawerWeek === wi;
+      const cls = `tl-cell${isActive?' clickable':''}${isHighlighted&&isActive?' active-week':''}`;
+
+      row += `<div class="${cls}" ${isActive ? `onclick="openDrawer(${wi})"` : ''}>`;
+      if (isActive) {
+        if (activeBrands.length === 1) {
+          row += `<div class="tl-block" style="background:${colors[activeBrands[0]]}">${activeBrands[0].slice(0,3).toUpperCase()}</div>`;
+        } else {
+          const we = Math.floor(93 / activeBrands.length);
+          const inner = activeBrands.map(b =>
+            `<div style="height:20px;width:${we}%;border-radius:3px;background:${colors[b]};display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:800;color:#0d0d0e">${b.slice(0,3).toUpperCase()}</div>`
+          ).join('');
+          row += `<div style="display:flex;gap:2px;width:100%;justify-content:center">${inner}</div>`;
+        }
+      }
+      row += '</div>';
+    });
+    row += '</div>';
+    grid.innerHTML += row;
+  });
+
+  // inauguration markers
+  BRANDS.filter(b => currentFilter==='all'||currentFilter===b).forEach(b => {
+    const dDate = INAUG_DATES[b];
+    WEEKS.forEach((w, wi) => {
+      if (dDate >= w.start && dDate <= w.end) {
+        const rows = grid.querySelectorAll('.tl-row');
+        if (rows.length) {
+          const lastRow = rows[rows.length-1];
+          const cells = lastRow.querySelectorAll('.tl-cell');
+          if (cells[wi]) {
+            const star = document.createElement('div');
+            star.style.cssText = `position:absolute;top:-5px;right:2px;font-size:13px;pointer-events:none;`;
+            star.textContent = '🚀';
+            cells[wi].appendChild(star);
+          }
+        }
+      }
+    });
+  });
+}
+
+function openDrawer(weekIdx) {
+  // toggle
+  if (activeDrawerWeek === weekIdx) { closeDrawer(); return; }
+  activeDrawerWeek = weekIdx;
+  const w = WEEKS[weekIdx];
+  const show = currentFilter === 'all' ? BRANDS : [currentFilter];
+  const colors = { biggs: '#4a7fc1', sergius: '#c87941', pepito: '#6bab6b' };
+  const statusMap = {
+    pending:  ['s-pending','⬜ Pendente'],
+    progress: ['s-progress','🔄 Andamento'],
+    done:     ['s-done','✅ Concluída'],
+    blocked:  ['s-blocked','🚫 Bloqueada'],
+  };
+
+  document.getElementById('drawer-title').textContent = `📅 ${w.label}`;
+
+  // Build content: for each active area this week, show tasks
+  const activeAreas = AREAS.filter(a => AREA_TIMELINE[a.id][weekIdx]);
+  let html = '<div class="drawer-areas">';
+  activeAreas.forEach(a => {
+    html += `<div class="drawer-area-block">
+      <div class="drawer-area-title">${a.icon} ${a.name}</div>
+      <div class="drawer-task-list">`;
+    a.tasks.forEach(t => {
+      show.forEach(b => {
+        const st = taskState[b][t.id] || { status:'pending', resp:'' };
+        const [cls, lbl] = statusMap[st.status] || statusMap.pending;
+        const resp = st.resp ? `<span style="font-size:9px;color:var(--muted)">${st.resp}</span>` : '';
+        html += `<div class="drawer-task-item" onclick="openModal('${b}','${t.id}','${a.name}','${t.name.replace(/'/g,"\\'")}')">
+          <span class="drawer-task-name">${t.name}</span>
+          <div class="drawer-task-meta">
+            ${resp}
+            <span class="d-brand-pill" style="background:${colors[b]}">${b.slice(0,3).toUpperCase()}</span>
+            <span class="status-pill ${cls}" style="font-size:9px;padding:2px 7px">${lbl}</span>
+          </div>
+        </div>`;
+      });
+    });
+    html += '</div></div>';
+  });
+  html += '</div>';
+
+  document.getElementById('drawer-grid').innerHTML = html;
+  document.getElementById('week-drawer').classList.add('open');
+  // rebuild grid to highlight active week
+  buildTimeline();
+  // re-open drawer (buildTimeline closed it via activeDrawerWeek reset guard not present)
+  document.getElementById('week-drawer').classList.add('open');
+}
+
+function closeDrawer() {
+  activeDrawerWeek = null;
+  document.getElementById('week-drawer').classList.remove('open');
+  buildTimeline();
+}
+
+// ── RENDER AREAS ──────────────────────────────────────────────────────────
+function renderAreas() {
+  const container = document.getElementById('areas-container');
+  container.innerHTML = '';
+
+  AREAS.forEach(a => {
+    const panel = document.createElement('div');
+    panel.className = 'area-panel open';
+    panel.id = 'panel-'+a.id;
+
+    // count for badge
+    let total = 0, done = 0;
+    const activeBrands = currentFilter === 'all' ? BRANDS : [currentFilter];
+    activeBrands.forEach(b => {
+      a.tasks.forEach(t => {
+        total++;
+        if (taskState[b][t.id]?.status === 'done') done++;
+      });
+    });
+
+    panel.innerHTML = `
+      <div class="area-header" onclick="togglePanel('${a.id}')">
+        <div class="area-title-row">
+          <span class="area-icon">${a.icon}</span>
+          <span class="area-name">${a.name}</span>
+          <span class="area-badge">${done}/${total}</span>
+        </div>
+        <span class="area-chevron">▾</span>
+      </div>
+      <div class="area-body">
+        ${buildTaskTable(a)}
+      </div>
+    `;
+    container.appendChild(panel);
+  });
+}
+
+function buildTaskTable(area) {
+  const activeBrands = currentFilter === 'all' ? BRANDS : [currentFilter];
+  const brandColors = { biggs:'var(--biggs)', sergius:'var(--sergius)', pepito:'var(--pepito)' };
+
+  let html = `<table class="task-table">
+    <thead><tr>
+      <th style="width:36%">Tarefa</th>
+      <th>Marca</th>
+      <th>Status</th>
+      <th>Responsável</th>
+    </tr></thead><tbody>`;
+
+  area.tasks.forEach(t => {
+    activeBrands.forEach(b => {
+      const st = taskState[b][t.id] || { status:'pending', resp:'', date:'', obs:'' };
+      const statusMap = {
+        pending: ['s-pending','Pendente'],
+        progress: ['s-progress','Em andamento'],
+        done: ['s-done','Concluída'],
+        blocked: ['s-blocked','Bloqueada'],
+      };
+      const [cls, lbl] = statusMap[st.status] || statusMap.pending;
+      const brandDot = `<span class="dot ${b} active"></span>`;
+      const respLabel = st.resp || '<span style="color:var(--muted);font-style:italic">definir</span>';
+
+      html += `<tr class="task-row" onclick="openModal('${b}','${t.id}','${area.name}','${t.name.replace(/'/g,"\\'")}')">
+        <td><span class="task-name">${t.name}</span></td>
+        <td><div class="task-brand-dots">${brandDot} <span style="font-size:10px;color:var(--muted)">${b.charAt(0).toUpperCase()+b.slice(1)}</span></div></td>
+        <td><span class="status-pill ${cls}">${lbl}</span></td>
+        <td><span class="resp-tag">${respLabel}</span></td>
+      </tr>`;
+    });
+  });
+
+  html += '</tbody></table>';
+  return html;
+}
+
+// ── TOGGLE ────────────────────────────────────────────────────────────────
+function togglePanel(id) {
+  const p = document.getElementById('panel-'+id);
+  p.classList.toggle('open');
+}
+
+// ── FILTER ────────────────────────────────────────────────────────────────
+function filterBrand(brand, el) {
+  currentFilter = brand;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderAreas();
+  buildTimeline();
+  updateSummary();
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────────
+function openModal(brand, taskId, areaName, taskName) {
+  editingCtx = { brand, taskId };
+  const st = taskState[brand][taskId] || { status:'pending', resp:'', date:'', obs:'' };
+  document.getElementById('modal-task-name').textContent = taskName;
+  document.getElementById('modal-task-area').textContent = `${areaName} · ${brand.charAt(0).toUpperCase()+brand.slice(1)}`;
+  document.getElementById('modal-status').value = st.status;
+  document.getElementById('modal-resp').value = st.resp || '';
+  document.getElementById('modal-date').value = st.date || '';
+  document.getElementById('modal-obs').value = st.obs || '';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  editingCtx = null;
+}
+
+function saveTask() {
+  if (!editingCtx) return;
+  const { brand, taskId } = editingCtx;
+  taskState[brand][taskId] = {
+    status: document.getElementById('modal-status').value,
+    resp:   document.getElementById('modal-resp').value,
+    date:   document.getElementById('modal-date').value,
+    obs:    document.getElementById('modal-obs').value,
+  };
+  saveState();
+  renderAreas();
+  buildTimeline();
+  closeModal();
+}
+
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+initState();
+updateCountdowns();
+updateCountdownProgress();
+updateSummary();
+buildTimeline();
+renderAreas();
+setInterval(updateCountdowns, 60000);
+</script>
+</body>
+</html>
