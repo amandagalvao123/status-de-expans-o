@@ -75,8 +75,10 @@
   .chip-sergius { border-color: var(--sergius); color: var(--sergius); background: var(--sergius-dim); }
   .chip-biggs { border-color: var(--biggs); color: var(--biggs); background: var(--biggs-dim); }
   .chip-pepito { border-color: var(--pepito); color: var(--pepito); background: var(--pepito-dim); }
-  .chip.active, .chip:hover { opacity: 1; filter: brightness(1.15); }
+  .chip-resp { border-color: var(--muted); color: var(--muted); background: transparent; }
+  .chip-resp.active { border-color: var(--accent-gold); color: var(--accent-gold); background: var(--accent-gold-dim); opacity: 1 !important; }
   .chip:not(.active) { opacity: 0.5; }
+  .chip.active { opacity: 1; }
 
   /* ── MAIN LAYOUT ── */
   .main { padding: 28px 32px; max-width: 1400px; margin: 0 auto; }
@@ -455,10 +457,10 @@
     <div class="logo-sub">Painel de Inaugurações · 2026</div>
   </div>
   <div class="header-actions">
-    <div class="chip chip-all active" onclick="filterBrand('all',this)">Todas</div>
-    <div class="chip chip-biggs" onclick="filterBrand('biggs',this)">Bigg's 13</div>
-    <div class="chip chip-sergius" onclick="filterBrand('sergius',this)">Sergius</div>
-    <div class="chip chip-pepito" onclick="filterBrand('pepito',this)">Pepito</div>
+    <div class="chip chip-brand chip-all active" onclick="filterBrand('all',this)">Todas</div>
+    <div class="chip chip-brand chip-biggs" onclick="filterBrand('biggs',this)">Bigg's 13</div>
+    <div class="chip chip-brand chip-sergius" onclick="filterBrand('sergius',this)">Sergius</div>
+    <div class="chip chip-brand chip-pepito" onclick="filterBrand('pepito',this)">Pepito</div>
   </div>
 </header>
 
@@ -517,6 +519,12 @@
       </div>
       <div class="drawer-grid" id="drawer-grid"></div>
     </div>
+  </div>
+
+  <!-- FILTRO RESPONSÁVEL -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;margin-bottom:20px;">
+    <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:10px;font-weight:700;">👤 Filtrar por Responsável</div>
+    <div id="resp-filter-wrap" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
   </div>
 
   <!-- AREAS -->
@@ -940,26 +948,66 @@ function buildTaskTable(area) {
   return html;
 }
 
-// ── TOGGLE ────────────────────────────────────────────────────────────────
+// ── TOGGLE PANEL ──────────────────────────────────────────────────────────
 function togglePanel(id) {
   const p = document.getElementById('panel-'+id);
   p.classList.toggle('open');
 }
 
-// ── FILTER ────────────────────────────────────────────────────────────────
+// ── FILTER BRAND ──────────────────────────────────────────────────────────
 function filterBrand(brand, el) {
   currentFilter = brand;
-  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.chip-brand').forEach(c => c.classList.remove('active'));
   el.classList.add('active');
+  refreshAll();
+}
+
+// ── FILTER RESPONSÁVEL ────────────────────────────────────────────────────
+let respFilter = 'all';
+
+function getAllResps() {
+  const set = new Set();
+  BRANDS.forEach(b => {
+    AREAS.forEach(a => a.tasks.forEach(t => {
+      const r = taskState[b]?.[t.id]?.resp;
+      if (r && r.trim()) set.add(r.trim());
+    }));
+  });
+  return [...set].sort();
+}
+
+function buildRespFilter() {
+  const wrap = document.getElementById('resp-filter-wrap');
+  const resps = getAllResps();
+  if (!resps.length) { wrap.innerHTML = '<span style="font-size:11px;color:var(--muted)">Nenhum responsável definido ainda</span>'; return; }
+  let html = `<div class="chip chip-all ${respFilter==='all'?'active':''}" onclick="filterResp('all',this)">Todos</div>`;
+  resps.forEach(r => {
+    html += `<div class="chip chip-resp ${respFilter===r?'active':''}" onclick="filterResp('${r}',this)">${r}</div>`;
+  });
+  wrap.innerHTML = html;
+}
+
+function filterResp(resp, el) {
+  respFilter = resp;
+  document.querySelectorAll('#resp-filter-wrap .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderAreas();
+  updateSummary();
+}
+
+// ── REFRESH ALL ───────────────────────────────────────────────────────────
+function refreshAll() {
   renderAreas();
   buildTimeline();
   updateSummary();
+  buildRespFilter();
+  if (activeDrawerWeek !== null) openDrawer(activeDrawerWeek, true);
 }
 
 // ── MODAL ─────────────────────────────────────────────────────────────────
 function openModal(brand, taskId, areaName, taskName) {
   editingCtx = { brand, taskId };
-  const st = taskState[brand][taskId] || { status:'pending', resp:'', date:'', obs:'' };
+  const st = taskState[brand]?.[taskId] || { status:'pending', resp:'', date:'', obs:'' };
   document.getElementById('modal-task-name').textContent = taskName;
   document.getElementById('modal-task-area').textContent = `${areaName} · ${brand.charAt(0).toUpperCase()+brand.slice(1)}`;
   document.getElementById('modal-status').value = st.status;
@@ -977,21 +1025,93 @@ function closeModal() {
 function saveTask() {
   if (!editingCtx) return;
   const { brand, taskId } = editingCtx;
+  if (!taskState[brand]) taskState[brand] = {};
   taskState[brand][taskId] = {
     status: document.getElementById('modal-status').value,
-    resp:   document.getElementById('modal-resp').value,
+    resp:   document.getElementById('modal-resp').value.trim(),
     date:   document.getElementById('modal-date').value,
     obs:    document.getElementById('modal-obs').value,
   };
-  saveState();
-  renderAreas();
-  buildTimeline();
+  // persist
+  try { localStorage.setItem('ragga_inau_v3', JSON.stringify(taskState)); } catch(e) {}
   closeModal();
+  // refresh everything — drawer re-renders in place if open
+  updateSummary();
+  updateCountdownProgress();
+  renderAreas();
+  buildRespFilter();
+  if (activeDrawerWeek !== null) openDrawer(activeDrawerWeek, true);
 }
 
 document.getElementById('modal-overlay').addEventListener('click', function(e) {
   if (e.target === this) closeModal();
 });
+
+// ── RENDER AREAS (com filtro resp) ────────────────────────────────────────
+function renderAreas() {
+  const container = document.getElementById('areas-container');
+  container.innerHTML = '';
+  const activeBrands = currentFilter === 'all' ? BRANDS : [currentFilter];
+
+  AREAS.forEach(a => {
+    // Apply resp filter: only show rows matching resp
+    const rows = [];
+    a.tasks.forEach(t => {
+      activeBrands.forEach(b => {
+        const st = taskState[b]?.[t.id] || { status:'pending', resp:'', date:'', obs:'' };
+        if (respFilter !== 'all' && st.resp?.trim() !== respFilter) return;
+        rows.push({ t, b, st });
+      });
+    });
+    if (rows.length === 0) return; // hide area if no rows match
+
+    let total = 0, done = 0;
+    activeBrands.forEach(b => {
+      a.tasks.forEach(t => {
+        total++;
+        if (taskState[b]?.[t.id]?.status === 'done') done++;
+      });
+    });
+
+    const panel = document.createElement('div');
+    panel.className = 'area-panel open';
+    panel.id = 'panel-'+a.id;
+
+    const statusMap = { pending:['s-pending','Pendente'], progress:['s-progress','Em andamento'], done:['s-done','Concluída'], blocked:['s-blocked','Bloqueada'] };
+    let tableRows = '';
+    rows.forEach(({ t, b, st }) => {
+      const [cls, lbl] = statusMap[st.status] || statusMap.pending;
+      const brandDot = `<span class="dot ${b} active"></span>`;
+      const respLabel = st.resp || '<span style="color:var(--muted);font-style:italic">definir</span>';
+      const dateLabel = st.date ? `<span style="font-size:9px;color:var(--muted);margin-left:4px">${st.date.slice(5).replace('-','/')}</span>` : '';
+      tableRows += `<tr class="task-row" onclick="openModal('${b}','${t.id}','${a.name.replace(/'/g,"\\'")}','${t.name.replace(/'/g,"\\'")}')">
+        <td><span class="task-name">${t.name}</span>${dateLabel}</td>
+        <td><div class="task-brand-dots">${brandDot} <span style="font-size:10px;color:var(--muted)">${b.charAt(0).toUpperCase()+b.slice(1)}</span></div></td>
+        <td><span class="status-pill ${cls}">${lbl}</span></td>
+        <td><span class="resp-tag">${respLabel}</span></td>
+      </tr>`;
+    });
+
+    panel.innerHTML = `
+      <div class="area-header" onclick="togglePanel('${a.id}')">
+        <div class="area-title-row">
+          <span class="area-icon">${a.icon}</span>
+          <span class="area-name">${a.name}</span>
+          <span class="area-badge">${done}/${total}</span>
+        </div>
+        <span class="area-chevron">▾</span>
+      </div>
+      <div class="area-body">
+        <table class="task-table">
+          <thead><tr>
+            <th style="width:36%">Tarefa</th><th>Marca</th><th>Status</th><th>Responsável</th>
+          </tr></thead>
+          <tbody>${tableRows}</tbody>
+        </table>
+      </div>`;
+    container.appendChild(panel);
+  });
+}
 
 // ── INIT ──────────────────────────────────────────────────────────────────
 initState();
@@ -1000,6 +1120,7 @@ updateCountdownProgress();
 updateSummary();
 buildTimeline();
 renderAreas();
+buildRespFilter();
 setInterval(updateCountdowns, 60000);
 </script>
 </body>
